@@ -8,6 +8,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -230,6 +244,63 @@ internal fun SectionCard(
             Text(text = title, style = MaterialTheme.typography.titleSmall)
             content()
         }
+    }
+}
+
+@Composable
+internal fun UnitCard(
+    unitName: String,
+    units: List<Pair<String, String>>,
+    onSelect: (String) -> Unit,
+    onAdd: () -> Unit,
+    onRename: (String) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
+
+    SectionCard(title = "Unit") {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box {
+                FilledTonalButton(onClick = { expanded = true }) { Text(unitName) }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    units.forEach { (id, name) ->
+                        DropdownMenuItem(
+                            text = { Text(name) },
+                            onClick = { expanded = false; onSelect(id) },
+                        )
+                    }
+                }
+            }
+            IconButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = "Add unit") }
+            IconButton(onClick = { renaming = true }) { Icon(Icons.Filled.Edit, contentDescription = "Rename unit") }
+            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Delete unit") }
+        }
+    }
+
+    if (renaming) {
+        var text by remember { mutableStateOf(unitName) }
+        AlertDialog(
+            onDismissRequest = { renaming = false },
+            confirmButton = {
+                TextButton(onClick = { renaming = false; onRename(text) }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { renaming = false }) { Text("Cancel") }
+            },
+            title = { Text("Rename unit") },
+            text = {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                )
+            },
+        )
     }
 }
 

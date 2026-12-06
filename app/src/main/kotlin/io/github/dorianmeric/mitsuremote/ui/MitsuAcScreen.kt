@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun MitsuAcScreen(viewModel: MitsuAcViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val units by viewModel.units.collectAsStateWithLifecycle()
     val outcome by viewModel.outcome.collectAsStateWithLifecycle()
     val usbState by viewModel.usbState.collectAsStateWithLifecycle()
 
@@ -35,6 +36,14 @@ fun MitsuAcScreen(viewModel: MitsuAcViewModel) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            UnitCard(
+                unitName = units.activeUnit?.name ?: "Indoor unit",
+                units = units.units.map { it.id to it.name },
+                onSelect = viewModel::selectUnit,
+                onAdd = viewModel::addUnit,
+                onRename = viewModel::renameUnit,
+                onDelete = viewModel::deleteUnit,
+            )
             PowerCard(power = settings.power, onPowerChange = viewModel::setPower)
             ModeCard(mode = settings.mode, onModeChange = viewModel::setMode)
             TemperatureCard(
