@@ -44,19 +44,26 @@ wrapper 8.7.
 ```powershell
 # SDK path lives in local.properties (git ignored); or export ANDROID_HOME
 .\gradlew.bat :core:test # protocol, framing and storage tests
-.\gradlew.bat :app:assembleDebug # debug APK in app/build/outputs/apk/debug/
-.\gradlew.bat clean test lint assembleDebug
+.\gradlew.bat :app:assembleRelease # signed, R8-minified APK in app/build/outputs/apk/release/
+.\gradlew.bat clean test lint assembleRelease
 ```
 
 Or just build and collect the APK in one step:
 
 ```powershell
-.\build.ps1          # builds app-debug.apk -> BUILD\MitsuAC-Remote-debug.apk
+.\build.ps1          # builds app-release.apk -> BUILD\MitsuAC-Remote-release.apk
 .\build.ps1 -Clean   # same, after gradlew clean
 ```
 
-`build.ps1` resolves `JAVA_HOME` (or a local JDK) and `ANDROID_HOME`/`sdk.dir` itself, so it
-works from any directory. `BUILD/` is git-ignored.
+`build.ps1` resolves `JAVA_HOME` (or a local JDK) and `ANDROID_HOME`/`sdk.dir` itself, so
+it works from any directory, and echoes every command it runs.
+
+Release builds are minified (R8) with resource shrinking and signed locally. On first run
+the script generates `keystore/release.jks` with `keytool` and writes `keystore.properties`
+(random password); both are git-ignored. Delete them to get a new key — note that a different
+key means a full uninstall is required on any device that already has the app. The Gradle
+build signs with that keystore only if `keystore.properties` exists, otherwise the release
+output stays unsigned.
 
 Adjust `local.properties` and `org.gradle.java.home` if your SDK/JDK paths differ.
 

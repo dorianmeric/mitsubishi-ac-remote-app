@@ -218,6 +218,10 @@ Deviations from the original plan, and why:
   UI instead, and `Mitsubishi136.toHex()` is available for diagnostics.
 - No project license file was added: the protocol data is derived from GPL sources, so the
   license choice is left to the repository owner (noted in README).
+- `build.ps1` produces a **release** APK (R8 minification + resource shrinking, signed with a
+  locally generated `keystore/release.jks`). The debug variant still exists for day-to-day
+  runs; verification in batches 1-6 used it. Keystore and `keystore.properties` are
+  git-ignored.
 
 Test count: 39 `:core` unit tests, all passing.
 

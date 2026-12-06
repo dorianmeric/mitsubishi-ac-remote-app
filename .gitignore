@@ -2,6 +2,8 @@
 .gradle/
 build/
 /BUILD/
+/keystore/
+keystore.properties
 *.iml
 local.properties
 captures/
