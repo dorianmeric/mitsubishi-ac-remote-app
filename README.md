@@ -17,7 +17,9 @@ for the full protocol reference.
 
 ## Features
 
-- Power, mode (auto/cool/dry/heat/fan), 17-30 C temperature, fan speed, vertical vane
+- Mode (auto/cool/dry/heat/fan), 17-30 C temperature, fan speed, vertical vane
+- Separate green **On** and black **Off** buttons (both always enabled, since either state can
+  legitimately be re-sent), with the current state shown underneath
 - Multiple indoor units, each remembering its own last settings
 - Automatic transport selection: USB dongle when attached and permitted, otherwise the
   built-in emitter; the current transport and every send result are shown in the app

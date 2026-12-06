@@ -1,5 +1,6 @@
 package io.github.dorianmeric.mitsuremote.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -37,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.dorianmeric.mitsuremote.core.model.AcMode
 import io.github.dorianmeric.mitsuremote.core.model.AcSettings
@@ -46,30 +49,58 @@ import io.github.dorianmeric.mitsuremote.ir.TransmitOutcome
 import io.github.dorianmeric.mitsuremote.ir.UsbDongleState
 
 @Composable
-internal fun PowerCard(power: Boolean, onPowerChange: (Boolean) -> Unit) {
+internal fun PowerCard(
+    power: Boolean,
+    onPowerOn: () -> Unit,
+    onPowerOff: () -> Unit,
+) {
     SectionCard(title = "Power") {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalButton(
-                onClick = { onPowerChange(!power) },
-                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+            Button(
+                onClick = onPowerOn,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PowerOnGreen,
+                    contentColor = Color.White,
+                ),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.PowerSettingsNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                )
-                Text(
-                    text = if (power) "  On" else "  Off",
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                PowerLabel("On")
+            }
+            Button(
+                onClick = onPowerOff,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black,
+                    contentColor = Color.White,
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                PowerLabel("Off")
             }
         }
+        Text(
+            text = if (power) "Current state: On" else "Current state: Off",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
+
+@Composable
+private fun PowerLabel(text: String) {
+    Icon(
+        imageVector = Icons.Filled.PowerSettingsNew,
+        contentDescription = null,
+        modifier = Modifier.size(20.dp),
+    )
+    Text(text = "  $text", style = MaterialTheme.typography.titleMedium)
+}
+
+private val PowerOnGreen = Color(0xFF2E7D32)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

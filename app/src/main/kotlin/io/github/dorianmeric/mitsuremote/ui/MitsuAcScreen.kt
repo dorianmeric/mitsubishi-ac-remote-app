@@ -44,7 +44,11 @@ fun MitsuAcScreen(viewModel: MitsuAcViewModel) {
                 onRename = viewModel::renameUnit,
                 onDelete = viewModel::deleteUnit,
             )
-            PowerCard(power = settings.power, onPowerChange = viewModel::setPower)
+            PowerCard(
+                power = settings.power,
+                onPowerOn = { viewModel.setPower(true) },
+                onPowerOff = { viewModel.setPower(false) },
+            )
             ModeCard(mode = settings.mode, onModeChange = viewModel::setMode)
             TemperatureCard(
                 celsius = settings.temperatureC,
