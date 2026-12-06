@@ -101,6 +101,43 @@ time a dongle appears, registers as a handler for `USB_DEVICE_ATTACHED`, handsha
 connection, writes the framed pattern over the bulk endpoint and drains the response endpoint
 before releasing the interface on unplug.
 
+## Which USB IR dongle should I buy?
+
+The USB path expects a **Tiqiaa / ZaZa "Tview" style USB IR blaster** — the small USB stick
+with an IR LED head that was sold for Android phones alongside the ZaZa Remote app. It
+identifies itself as **USB `10C4:8468`** (some units enumerate as `045E:8468`), a Silicon Labs
+CP210x bridge with IR head firmware.
+
+Where to get one (it is a generic accessory, Mitsubishi does not sell it):
+
+- **AliExpress**, **eBay**, **Amazon**, **Taobao** — search for
+  `Tiqiaa Tview USB IR blaster`, `ZaZa Remote USB IR`, or `USB IR blaster Android OTG`
+- Typical price is around **10-20 EUR / USD**; shipping from China usually takes a few weeks
+- Listings that mention **ZaZa Remote**, **Tview**, **Android OTG** and an IR LED head are
+  normally the right device
+
+Check the USB IDs before or after buying — this is exactly what the app filters on:
+
+```text
+VID 0x10C4  (or 0x045E)    PID 0x8468
+
+Windows : Device Manager -> dongle -> Properties -> Details -> Hardware Ids
+          expects USB\VID_10C4&PID_8468
+Linux   : lsusb
+          expects "ID 10c4:8468"
+Android : the app prints the id once the dongle opens ("USB dongle 10C4:8468 ready")
+```
+
+The in-app filter is defined in `app/src/main/res/xml/usb_device_filter.xml`.
+
+**Buying the wrong thing:** a plain USB-to-serial IR board (CH340, FTDI, unflashed CP2102),
+a Wi-Fi IR hub such as Broadlink RM4 (not USB, different protocol), or an ElkSmart-family
+dongle (`045C:xxxx`, different wire format not implemented here) will not work. If the app
+reports `Dongle has no bulk IN/OUT pair` or `Handshake failed`, the dongle is not this family.
+
+If your phone still has a **built-in IR blaster** (many Xiaomi, Huawei, LG, HTC and Samsung
+models up to ~2016), you do not need a dongle at all — the app uses it automatically.
+
 ## Building
 
 Requirements: JDK 17+ (this workspace pins `C:/Program Files/Java/jdk-21` in

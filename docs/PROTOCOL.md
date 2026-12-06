@@ -3,6 +3,10 @@
 Everything the app needs to emit, plus what a future iOS transport has to provide.
 All values verified against IRremoteESP8266 and unit tests in `core/`.
 
+The protocol is used by the `PAR-FL32MA` / `PAR-FL32MA-E` hand-held wireless MA remote that
+pairs with the `PAR-FA32MA` / `PAR-FA32MA-W` receiver (IRremoteESP8266 labels the family
+"PAR-FA32MA remote"), and by the `001CP T7WE10714` remote.
+
 ## 1. Frame
 
 | Property | Value |
