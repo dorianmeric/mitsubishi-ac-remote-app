@@ -22,7 +22,7 @@ phone's **built-in IR blaster** (`ConsumerIrManager`) or a **USB IR dongle**
 
 | Property | Value |
 | --- | --- |
-| State size | **17 bytes / 136 bits**, transmitted **MSB-first**, one byte at a time |
+| State size | **17 bytes / 136 bits**, transmitted **LSB-first** (see note below), one byte at a time |
 | Carrier | 38 kHz, 50 % duty |
 | Repeats | `kMitsubishi136MinRepeat = kNoRepeat` → **one frame only** |
 | Header | mark `3324 µs`, space `1474 µs` |
@@ -32,6 +32,12 @@ phone's **built-in IR blaster** (`ConsumerIrManager`) or a **USB IR dongle**
 
 Resulting burst: `2 + 136*2 + 1 + 1 = 276` entries (starts with a mark, ends with a
 space) = 275 timings if you drop the trailing gap.
+
+**Bit order — verified, not assumed.** `sendMitsubishi136()` calls
+`sendGeneric(..., 38, false, ...)` where `false` is `MSBfirst`, i.e. bits go out **LSB-first
+per byte**, bytes in frame order. Decoding the real capture in §1.3 LSB-first reproduces the
+documented state bytes exactly (`23 CB 26 …`); MSB-first produces `C4 D3 64 …` and a broken
+checksum. The unit tests assert the LSB-first order.
 
 ### 1.2 Byte layout (`union Mitsubishi136Protocol`)
 
