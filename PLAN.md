@@ -194,7 +194,36 @@ Mitigation: batch 5/6 include a non-public debug affordance (logcat dump of the 
 
 ---
 
-## 5. iOS port notes (future)
+## 5. Status (what actually shipped)
+
+| Batch | State | Notes |
+| --- | --- | --- |
+| 1 Scaffolding | done | Gradle 8.7 wrapper, AGP 8.5.2, Kotlin 2.0.20, Compose BOM 2024.09.02; SDK `C:/P/Android-CLI`, JDK 21 |
+| 2 Codec | done | 12 state tests + 7 pattern tests, reference vectors green |
+| 3 USB framing | done | 9 byte-exact framing tests |
+| 4 Transports | done | built-in `ConsumerIrManager` + USB dongle + hub, 6 policy tests |
+| 5 Control panel | done | Compose UI, emulator smoke test incl. error surfacing |
+| 6 Presets | done | DataStore units, 5 codec tests, persistence verified across process restart |
+| 7 Polish | done | adaptive icon, README, docs/PROTOCOL.md, lint clean (warnings only), full build |
+
+Deviations from the original plan, and why:
+
+- **Bit order is LSB-first**, discovered empirically while testing against the upstream
+  capture (see §1.1). The plan originally assumed MSB-first.
+- Scope follows the user's choices: presets/multiple units **in**, raw hex editor, timer
+  fields and Quick Settings/widget **out**.
+- `TransportPreference` (auto/forced) is implemented and tested in `:core`, but the UI always
+  uses AUTO; a switch is left for a later iteration.
+- The debug logcat affordance promised in §4 was not added; the send outcome is shown in the
+  UI instead, and `Mitsubishi136.toHex()` is available for diagnostics.
+- No project license file was added: the protocol data is derived from GPL sources, so the
+  license choice is left to the repository owner (noted in README).
+
+Test count: 39 `:core` unit tests, all passing.
+
+---
+
+## 6. iOS port notes (future)
 
 - `core` → Kotlin Multiplatform `shared` module: `commonMain` gets everything already
   written (no Android types are used); add `iosArm64()`/`iosSimulatorArm64()`.
@@ -207,9 +236,7 @@ Mitigation: batch 5/6 include a non-public debug affordance (logcat dump of the 
 - The generated `IntArray` pattern is transport-independent, so the SwiftUI port only
   re-implements UI + one transport.
 
----
-
-## 6. Sources
+## 7. Sources
 
 - Mitsubishi protocol: <https://github.com/crankyoldgit/IRremoteESP8266/blob/master/src/ir_Mitsubishi.h>
   (and `ir_Mitsubishi.cpp`, `IRremoteESP8266.h`, `IRsend.h`, `test/ir_Mitsubishi_test.cpp`)
