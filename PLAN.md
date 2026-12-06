@@ -216,8 +216,9 @@ Deviations from the original plan, and why:
   uses AUTO; a switch is left for a later iteration.
 - The debug logcat affordance promised in §4 was not added; the send outcome is shown in the
   UI instead, and `Mitsubishi136.toHex()` is available for diagnostics.
-- No project license file was added: the protocol data is derived from GPL sources, so the
-  license choice is left to the repository owner (noted in README).
+- The project is licensed **MIT** (see `LICENSE`). Provenance of the protocol data
+  (IRremoteESP8266, GPL) and of the USB wire format (android-ir-blaster, GPL) is documented in
+  the README; if GPL code is ever copied in verbatim, the license needs revisiting.
 - `build.ps1` produces a **release** APK (R8 minification + resource shrinking, signed with a
   locally generated `keystore/release.jks`). The debug variant still exists for day-to-day
   runs; verification in batches 1-6 used it. Keystore and `keystore.properties` are

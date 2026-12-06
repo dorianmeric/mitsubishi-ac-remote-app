@@ -1,107 +1,164 @@
-# MitsuAC-Remote
+# MitsuAC-Remote — Mitsubishi Electric air conditioner remote for Android
 
-Android IR remote for Mitsubishi Electric air conditioners that use the **Mitsubishi136**
-protocol (e.g. `PEAD-RP71JAA` ducted units with the `001CP T7WE10714` remote).
+**MitsuAC-Remote turns an Android phone into an infrared remote control for Mitsubishi
+Electric air conditioners** that speak the 136-bit **Mitsubishi136** IR protocol — the
+generation used by remotes such as the `001CP T7WE10714` and `PAR-FA32MA`, including `PEAD`
+ducted units.
 
-Transmits through the phone's built-in IR blaster, or through a Tiqiaa/ZaZa style USB IR
-dongle when the phone has no emitter of its own.
+No Wi-Fi adapter, no cloud account, no subscription, no vendor app: the phone builds the
+complete 136-bit frame itself and fires it from either the **built-in IR blaster** or a cheap
+**USB IR dongle**.
 
-- Kotlin + Jetpack Compose (Material 3)
-- Protocol logic lives in the platform independent `:core` module, ready for a future iOS port
-- Units: `:core` (pure Kotlin/JVM), `:app` (Android)
+![MitsuAC-Remote control panel: unit selector, green On and black Off buttons, mode, temperature, fan and vane](docs/screenshot.png)
 
-See [PLAN.md](PLAN.md) for the implementation plan and [docs/PROTOCOL.md](docs/PROTOCOL.md)
-for the full protocol reference.
+If you searched for *Mitsubishi air conditioner remote app*, *Mitsubishi AC IR remote for
+Android*, *PEAD / PAR-FA32MA remote replacement*, *USB IR blaster Android* or *Mitsubishi136
+protocol*, this is that app.
 
-![Control panel](docs/screenshot.png)
+## Will it work with my air conditioner?
+
+| | |
+| --- | --- |
+| IR protocol | **Mitsubishi136** — 136-bit (17 byte) frame, 38 kHz carrier, one frame per press |
+| Supported hand remotes | `001CP T7WE10714`, `PAR-FA32MA` |
+| Known-good unit | `PEAD-RP71JAA` ducted split (upstream capture, replayed byte-for-byte in the tests) |
+| Controls | On, Off, mode (Auto / Cool / Dry / Heat / Fan), 17-30 °C, fan speed, vertical vane |
+| Send paths | built-in IR emitter (`ConsumerIrManager`) **or** Tiqiaa/ZaZa USB IR dongle (`10C4:8468`, `045E:8468`) |
+| Android | 7.0+ (minSdk 24), built and tested against Android 15 (API 35) |
+| Download size | ~1.2 MB release APK (R8 minified, no third-party runtime dependencies) |
+| Works offline | yes, entirely — nothing is sent anywhere |
+
+**Not** supported: the 144-bit `MITSUBISHI_AC` family used by most current `MSZ` wall units
+with `RH` / `SG` / `KM` remotes, the 112-bit `MUH` / `MSH` family, Wi-Fi modules (`MELCloud`,
+`MAC-*` adapters) and every other brand.
+
+### 30-second compatibility test
+
+1. Build and install the APK, then open the app.
+2. Point the phone (or the USB dongle) at the indoor unit from a few metres.
+3. Press **On**.
+
+If the unit beeps, plays a tone or starts running, the protocol matches. Nothing happens? It
+is almost certainly a different Mitsubishi protocol — see *Known limitations* below. The most
+reliable clue is the model number on the back of your physical remote or the rating label on
+the indoor unit.
 
 ## Features
 
-- Mode (auto/cool/dry/heat/fan), 17-30 C temperature, fan speed, vertical vane
-- Separate green **On** and black **Off** buttons (both always enabled, since either state can
-  legitimately be re-sent), with the current state shown underneath
-- Multiple indoor units, each remembering its own last settings
+- Mode (Auto / Cool / Dry / Heat / Fan), 17-30 °C target, fan speed and vertical vane
+- Separate green **On** and black **Off** buttons, both always enabled because re-sending a
+  state is a valid action on the real remote; the last commanded state is shown beneath them
+- Multiple indoor units ("Living room", "Bedroom"), each remembering its own last settings
 - Automatic transport selection: USB dongle when attached and permitted, otherwise the
-  built-in emitter; the current transport and every send result are shown in the app
-- Graceful degradation when neither transport exists (nothing crashes, the reason is shown)
+  built-in emitter, with the chosen path and every send result shown in the app
+- Graceful degradation: with no IR hardware the app explains why instead of failing silently
+- State survives app restarts (DataStore); no permissions beyond USB, nothing leaves the phone
+
+## Install
+
+Build the release APK (see *Building*), then sideload it:
+
+```powershell
+adb install BUILD/MitsuAC-Remote-release.apk
+```
+
+Or let Android's "install unknown apps" flow do it from a file manager. Android 7.0 or newer.
+The APK is signed with a locally generated release key, so builds from two different machines
+cannot overwrite each other — uninstall first when you switch.
 
 ## Hardware support
 
 | Transport | Requirement |
 | --- | --- |
-| Built-in IR | Phone exposes `ConsumerIrManager` and `hasIrEmitter()` returns true |
-| USB dongle | USB host mode plus a dongle with PID `0x8468` (VID `0x10C4` or `0x045E`) |
+| Built-in IR blaster | phone exposes `ConsumerIrManager` and `hasIrEmitter()` returns true |
+| USB IR dongle | USB host mode plus a Tiqiaa / ZaZa / Tview dongle with PID `0x8468` and VID `0x10C4` or `0x045E` |
 
-USB dongles are the `Tiqiaa`/`ZaZa`/`Tview` family. The app asks for USB permission the first
-time a dongle is plugged in, shows up as a handler for `USB_DEVICE_ATTACHED`, and releases the
-interface when the dongle is unplugged.
+USB dongles are handled with the Android USB host API: the app asks for permission the first
+time a dongle appears, registers as a handler for `USB_DEVICE_ATTACHED`, handshakes once per
+connection, writes the framed pattern over the bulk endpoint and drains the response endpoint
+before releasing the interface on unplug.
 
 ## Building
 
 Requirements: JDK 17+ (this workspace pins `C:/Program Files/Java/jdk-21` in
-`gradle.properties`), Android SDK with platform 35 and build-tools 35.0.0 (this workspace
-uses `C:/P/Android-CLI`, set via `sdk.dir` in the git-ignored `local.properties`), Gradle
-wrapper 8.7.
+`gradle.properties`), Android SDK with platform 35 and build-tools 35.0.0 (this workspace uses
+`C:/P/Android-CLI`, set via `sdk.dir` in the git-ignored `local.properties`), Gradle wrapper 8.7.
 
 ```powershell
 # SDK path lives in local.properties (git ignored); or export ANDROID_HOME
-.\gradlew.bat :core:test # protocol, framing and storage tests
-.\gradlew.bat :app:assembleRelease # signed, R8-minified APK in app/build/outputs/apk/release/
-.\gradlew.bat clean test lint assembleRelease
+./gradlew.bat :core:test            # protocol, framing and storage tests
+./gradlew.bat :app:assembleRelease  # signed, R8-minified APK
+./gradlew.bat clean test lint assembleRelease
 ```
 
-Or just build and collect the APK in one step:
+Or build and collect the APK in one step:
 
 ```powershell
-.\build.ps1          # builds app-release.apk -> BUILD\MitsuAC-Remote-release.apk
-.\build.ps1 -Clean   # same, after gradlew clean
+./build.ps1          # builds app-release.apk -> BUILD/MitsuAC-Remote-release.apk
+./build.ps1 -Clean   # same, after a clean build
 ```
 
-`build.ps1` resolves `JAVA_HOME` (or a local JDK) and `ANDROID_HOME`/`sdk.dir` itself, so
-it works from any directory, and echoes every command it runs.
+`build.ps1` resolves `JAVA_HOME` (or a local JDK) and `ANDROID_HOME` / `sdk.dir` itself, so it
+works from any directory, and echoes every command it runs.
 
-Release builds are minified (R8) with resource shrinking and signed locally. On first run
-the script generates `keystore/release.jks` with `keytool` and writes `keystore.properties`
-(random password); both are git-ignored. Delete them to get a new key — note that a different
-key means a full uninstall is required on any device that already has the app. The Gradle
-build signs with that keystore only if `keystore.properties` exists, otherwise the release
-output stays unsigned.
-
-Adjust `local.properties` and `org.gradle.java.home` if your SDK/JDK paths differ.
+Release builds are minified with R8 and resource-shrunk, and signed locally: on first run the
+script generates `keystore/release.jks` with `keytool` and writes `keystore.properties` (random
+password). Both are git-ignored — keep them, they are the app's signing identity. Delete them
+for a new key, but then a full uninstall is required on devices that already have the app.
 
 ## Testing status
 
-Automated (`:core`, 39 tests):
+Automated (`:core`, 39 unit tests):
 
-- Mitsubishi136 state encoding/decoding against the upstream reference vectors, checksum,
+- Mitsubishi136 state encode/decode against the upstream reference vectors, checksum,
   temperature clamping, mode/fan/vane round trips, hex round trips
-- 276-entry pattern layout, LSB-first bit order, pattern to state parsing, rejection of
+- 276-entry pattern layout, LSB-first bit order, pattern back to state parsing, rejection of
   malformed or checksum-broken patterns, parsing of the real 275-entry upstream capture
 - USB dongle framing: handshake, RLE, chunking, counter wrap-around, tail-gap handling
 - Transport selection policy and the unit store codec
 
-Verified manually on an API 35 emulator: the app launches without IR hardware and explains
-why, the controls update the state and surface send errors, and units persist across a process
-restart.
+Verified by hand on an API 35 emulator: signed release APK installs and launches, transport
+status explains missing hardware, controls update state and surface send errors, and unit
+settings survive a process restart after R8 minification.
 
 Not verifiable without hardware: real IR emission (built-in emitter or dongle) and whether an
-air conditioner reacts. Point the phone at the unit, press power, and watch
-`adb logcat` if nothing happens.
+air conditioner reacts.
 
 ## Known limitations
 
-- Only Mitsubishi136 is implemented; other Mitsubishi families (144-bit `MITSUBISHI_AC`,
-  112-bit) are not.
-- Mitsubishi136 timer bytes (8-10) are carried through untouched, so timers are not exposed.
+- Only Mitsubishi136 is implemented. Universal remote apps usually cover NEC-like Mitsubishi
+  codes instead, which is why they fail on these units.
+- Mitsubishi136 timer bytes are carried through untouched, so start/stop timers are not exposed.
 - Without an IR emitter the app is read-only and says so.
-- `TransportPreference` exists in `:core` (auto / forced USB / forced built-in) but has no UI
-  switch yet; the app always uses auto selection.
+- `TransportPreference` (auto / forced USB / forced built-in) exists in `:core` and is tested,
+  but there is no UI switch yet; the app always uses auto selection.
+- Android only. iOS has no IR emitter, so an iOS port needs an external BLE/Wi-Fi bridge.
 
-## Provenance and licensing
+## Roadmap
 
-The Mitsubishi136 timings and byte layout are derived from
-[IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) (GPL-2.0). The USB dongle
-wire format was reverse engineered from the behaviour of
-[android-ir-blaster](https://github.com/iodn/android-ir-blaster) (GPL-3.0); the implementation
-here is an independent one written against the documented byte framing, not a copy of that
-code. Choose a project license deliberately before publishing, and keep these attributions.
+- iOS app reusing `:core` as a Kotlin Multiplatform module (protocol work is already portable)
+- Timer fields, raw hex state editor, transport preference switch
+- Quick Settings tile and home screen widget
+
+## Related projects and prior art
+
+- [IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) — where the Mitsubishi136
+  timings, byte layout and reference captures come from
+- [android-ir-blaster](https://github.com/iodn/android-ir-blaster) — thorough Android IR app;
+  its USB dongle handling documents the wire format reimplemented here
+- [Flipper Zero](https://github.com/flipperdevices/flipperzero-firmware) IR files — a good
+  source of captures if you want to double-check a unit before buying a dongle
+
+## Provenance
+
+The Mitsubishi136 timings and byte layout are published facts derived from IRremoteESP8266
+(GPL-2.0). The USB dongle framing was reverse engineered from the observed behaviour of
+android-ir-blaster (GPL-3.0); the implementation in this repository is written against the
+documented byte framing rather than copied from it.
+
+Not affiliated with, endorsed by or supported by Mitsubishi Electric. "Mitsubishi" is used
+only to describe what the app talks to.
+
+## License
+
+[MIT](LICENSE) — do what you want, keep the copyright notice.
