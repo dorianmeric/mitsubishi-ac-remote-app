@@ -37,7 +37,9 @@ interface when the dongle is unplugged.
 ## Building
 
 Requirements: JDK 17+ (this workspace pins `C:/Program Files/Java/jdk-21` in
-`gradle.properties`), Android SDK with platform 35 and build-tools 35.0.0, Gradle wrapper 8.7.
+`gradle.properties`), Android SDK with platform 35 and build-tools 35.0.0 (this workspace
+uses `C:/P/Android-CLI`, set via `sdk.dir` in the git-ignored `local.properties`), Gradle
+wrapper 8.7.
 
 ```powershell
 # SDK path lives in local.properties (git ignored); or export ANDROID_HOME
