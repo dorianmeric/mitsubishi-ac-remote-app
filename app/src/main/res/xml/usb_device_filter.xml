@@ -1,0 +1,5 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Tiqiaa/ZaZa style USB IR dongles: 0x10C4/0x8468 and 0x045E/0x8468. -->
+    <usb-device vendor-id="4292" product-id="33896" />
+    <usb-device vendor-id="1118" product-id="33896" />
+</resources>
