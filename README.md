@@ -15,12 +15,35 @@ If you searched for *Mitsubishi air conditioner remote app*, *Mitsubishi AC IR r
 Android*, *PEAD / PAR-FA32MA remote replacement*, *USB IR blaster Android* or *Mitsubishi136
 protocol*, this is that app.
 
+## Is this the remote you are replacing? (PAR-FA32MA / PAR-FL32MA)
+
+<img src="docs/par-fl32ma-remote.jpg" alt="Mitsubishi Electric PAR-FL32MA hand-held wireless remote: white body, small LCD, orange ON/OFF key, two grey TEMP arrow keys" width="170" align="right" />
+
+If your air conditioner comes with a **white hand-held Mitsubishi Electric remote like the one
+on the right** — small LCD at the top showing the set temperature, one orange round **ON/OFF**
+key and two grey **TEMP** arrow keys — this app is meant to replace it.
+
+The IRremoteESP8266 protocol source calls this protocol family the **PAR-FA32MA remote**
+(`MITSUBISHI136`). To be precise about the hardware names:
+
+| Name | What it actually is |
+| --- | --- |
+| `PAR-FA32MA` / `PAR-FA32MA-W` | the **wireless signal receiver** box wired into the indoor unit |
+| `PAR-FL32MA` / `PAR-FL32MA-E` | the **hand-held controller** that transmits the 136-bit frames (the photo) |
+
+So the remote in your hand is a `PAR-FL32MA`-(E) talking to a `PAR-FA32MA` receiver, and that
+pair is what this app replaces. The `PEAD-RP71JAA` ducted unit captured by IRremoteESP8266 is
+the same family.
+
+_Photo: Mitsubishi Electric product image of the PAR-FL32MA, reproduced only so you can
+recognise the remote._
+
 ## Will it work with my air conditioner?
 
 | | |
 | --- | --- |
 | IR protocol | **Mitsubishi136** — 136-bit (17 byte) frame, 38 kHz carrier, one frame per press |
-| Supported hand remotes | `001CP T7WE10714`, `PAR-FA32MA` |
+| Supported hand remotes | `PAR-FL32MA` / `PAR-FL32MA-E` (pairs with the `PAR-FA32MA` / `PAR-FA32MA-W` receiver), `001CP T7WE10714` |
 | Known-good unit | `PEAD-RP71JAA` ducted split (upstream capture, replayed byte-for-byte in the tests) |
 | Controls | On, Off, mode (Auto / Cool / Dry / Heat / Fan), 17-30 °C, fan speed, vertical vane |
 | Send paths | built-in IR emitter (`ConsumerIrManager`) **or** Tiqiaa/ZaZa USB IR dongle (`10C4:8468`, `045E:8468`) |
