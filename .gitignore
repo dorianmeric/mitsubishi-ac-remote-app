@@ -1,6 +1,7 @@
 # Gradle / Android
 .gradle/
 build/
+/BUILD/
 *.iml
 local.properties
 captures/

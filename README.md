@@ -48,6 +48,16 @@ wrapper 8.7.
 .\gradlew.bat clean test lint assembleDebug
 ```
 
+Or just build and collect the APK in one step:
+
+```powershell
+.\build.ps1          # builds app-debug.apk -> BUILD\MitsuAC-Remote-debug.apk
+.\build.ps1 -Clean   # same, after gradlew clean
+```
+
+`build.ps1` resolves `JAVA_HOME` (or a local JDK) and `ANDROID_HOME`/`sdk.dir` itself, so it
+works from any directory. `BUILD/` is git-ignored.
+
 Adjust `local.properties` and `org.gradle.java.home` if your SDK/JDK paths differ.
 
 ## Testing status
